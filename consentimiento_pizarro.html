@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consentimiento informado - Fisioterapia Pizarro</title>
+
+  <!-- Librerías externas por CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/4.1.7/signature_pad.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f5f8f6;
+      --card:#ffffff;
+      --primary:#2f6f5e;
+      --primary-dark:#245546;
+      --secondary:#7aa99a;
+      --text:#20312b;
+      --muted:#6b7a76;
+      --border:#dce7e2;
+      --shadow:0 10px 30px rgba(36,85,70,.10);
+      --danger:#c0392b;
+      --ok:#2d7d46;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg, #eef4f1 0%, var(--bg) 100%);
+      color:var(--text);
+    }
+    .topbar{
+      background:linear-gradient(90deg, var(--primary-dark), var(--primary));
+      color:#fff;
+      padding:22px 20px;
+      box-shadow:var(--shadow);
+    }
+    .topbar .wrap,
+    .container{
+      width:min(1200px, calc(100% - 32px));
+      margin:0 auto;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .logo{
+      width:46px;
+      height:46px;
+      border-radius:50%;
+      background:rgba(255,255,255,.16);
+      display:grid;
+      place-items:center;
+      font-weight:700;
+      border:1px solid rgba(255,255,255,.25);
+    }
+    .brand h1{
+      font-size:1.25rem;
+      margin:0;
+      line-height:1.2;
+    }
+    .brand p{
+      margin:2px 0 0;
+      opacity:.9;
+      font-size:.95rem;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap:18px;
+      padding:22px 0 30px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .card h2{
+      margin:0 0 14px;
+      font-size:1.05rem;
+      color:var(--primary-dark);
+    }
+    .form-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .field{ display:flex; flex-direction:column; gap:6px; }
+    .field.full{ grid-column:1 / -1; }
+    label{
+      font-size:.92rem;
+      font-weight:700;
+      color:#32443f;
+    }
+    input, textarea, button{ font:inherit; }
+    input[type="text"], textarea{
+      width:100%;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fbfcfb;
+      color:var(--text);
+      outline:none;
+      transition:.2s ease;
+    }
+    textarea{
+      min-height:140px;
+      resize:vertical;
+      line-height:1.45;
+    }
+    input:focus, textarea:focus{
+      border-color:var(--secondary);
+      box-shadow:0 0 0 3px rgba(122,169,154,.18);
+    }
+    .hint{
+      font-size:.82rem;
+      color:var(--muted);
+    }
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:14px;
+    }
+    button{
+      border:none;
+      border-radius:12px;
+      padding:11px 16px;
+      cursor:pointer;
+      font-weight:700;
+      transition:.2s ease;
+    }
+    .btn-primary{ background:var(--primary); color:#fff; }
+    .btn-primary:hover{ background:var(--primary-dark); }
+    .btn-secondary{ background:#e8f1ed; color:var(--primary-dark); }
+    .btn-secondary:hover{ background:#d9ece5; }
+    .btn-danger{ background:#f7e5e3; color:var(--danger); }
+    .btn-danger:hover{ background:#f3d5d1; }
+    .btn-ok{ background:#e3f3e8; color:var(--ok); }
+    .btn-ok:hover{ background:#d1ebda; }
+    .status{
+      margin-top:10px;
+      font-size:.92rem;
+      font-weight:700;
+      color:var(--muted);
+    }
+    .status.ok{ color:var(--ok); }
+    .status.bad{ color:var(--danger); }
+    .signature-box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      overflow:hidden;
+    }
+    canvas{
+      display:block;
+      width:100%;
+      height:220px;
+      background:
+        linear-gradient(#fff, #fff) padding-box,
+        repeating-linear-gradient(
+          to bottom,
+          rgba(122,169,154,.10),
+          rgba(122,169,154,.10) 1px,
+          transparent 1px,
+          transparent 22px
+        );
+      cursor:crosshair;
+    }
+    .preview{
+      min-height:420px;
+      padding:20px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      line-height:1.6;
+      white-space:pre-wrap;
+      font-size:.9rem;
+    }
+    .preview h3{
+      margin-top:0;
+      color:var(--primary-dark);
+    }
+    .doc-line{ margin:0 0 8px; }
+    .badge{
+      display:inline-block;
+      padding:4px 10px;
+      border-radius:999px;
+      background:#eef6f3;
+      color:var(--primary-dark);
+      font-size:.82rem;
+      font-weight:700;
+    }
+    .footer-note{
+      font-size:.85rem;
+      color:var(--muted);
+      margin-top:12px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns:1fr; }
+    }
+    @media (max-width: 640px){
+      .form-grid{ grid模板-columns:1fr; }
+      .topbar{ padding:18px 16px; }
+      .container{ width:min(100% - 20px, 1200px); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap brand">
+      <div class="logo">FP</div>
+      <div>
+        <h1>Consentimiento informado</h1>
+        <p>Fisioterapia Pizarro · Aplicación local en HTML</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card">
+        <h2>Datos del paciente</h2>
+
+        <form id="formulario" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="nombre">Nombre *</label>
+              <input type="text" id="nombre" autocomplete="given-name" required />
+            </div>
+
+            <div class="field">
+              <label for="apellido1">Primer apellido *</label>
+              <input type="text" id="apellido1" autocomplete="family-name" required />
+            </div>
+
+            <div class="field">
+              <label for="apellido2">Segundo apellido</label>
+              <input type="text" id="apellido2" autocomplete="family-name" />
+            </div>
+
+            <div class="field">
+              <label for="dni">DNI *</label>
+              <input type="text" id="dni" placeholder="12345678Z" maxlength="9" required />
+              <div class="hint">Formato: 8 dígitos y 1 letra (sin guiones).</div>
+            </div>
+
+            <div class="field">
+              <label for="fecha">Fecha de hoy</label>
+              <input type="text" id="fecha" readonly />
+            </div>
+
+            <div class="field">
+              <label for="estadoAceptacion">Estado de aceptación</label>
+              <input type="text" id="estadoAceptacion"
+                     value="No he leído ni acepto los términos y condiciones de este documento"
+                     readonly />
+            </div>
+
+            <div class="field full">
+              <label for="textoEditable">Texto completo del documento</label>
+              <textarea id="textoEditable" readonly
+                placeholder="Aquí se mostrará el texto final cuando pulses Visualizar..."></textarea>
+              <div class="hint">
+                El texto se genera a partir de la plantilla del consentimiento informado y protección de datos.
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" id="btnVisualizar">Visualizar</button>
+
+            <button type="button" class="btn-ok" id="btnAceptarTexto">
+              He leído y acepto los términos y condiciones de este documento
+            </button>
+
+            <button type="button" class="btn-secondary" id="btnPdf">Generar PDF</button>
+            <button type="button" class="btn-danger" id="btnReset">Reset</button>
+          </div>
+
+          <div id="mensaje" class="status"></div>
+        </form>
+
+        <div style="margin-top:18px;">
+          <h2>Firma del paciente</h2>
+          <div class="signature-box">
+            <canvas id="signatureCanvas"></canvas>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" id="btnFirmarAceptar">Aceptar firma</button>
+            <button type="button" class="btn-danger" id="btnBorrarFirma">Borrar firma</button>
+          </div>
+
+          <div class="footer-note">
+            Es obligatorio dibujar y aceptar la firma para poder generar el PDF.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Vista previa del documento</h2>
+        <div class="badge">Documento en pantalla</div>
+        <div id="preview" class="preview" style="margin-top:12px;">
+          Pulsa “Visualizar” para generar el documento con los datos del formulario.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const { jsPDF } = window.jspdf;
+
+    const formulario = document.getElementById('formulario');
+    const nombre = document.getElementById('nombre');
+    const apellido1 = document.getElementById('apellido1');
+    const apellido2 = document.getElementById('apellido2');
+    const dni = document.getElementById('dni');
+    const fecha = document.getElementById('fecha');
+    const estadoAceptacion = document.getElementById('estadoAceptacion');
+    const textoEditable = document.getElementById('textoEditable');
+    const preview = document.getElementById('preview');
+    const mensaje = document.getElementById('mensaje');
+
+    const btnVisualizar = document.getElementById('btnVisualizar');
+    const btnAceptarTexto = document.getElementById('btnAceptarTexto');
+    const btnPdf = document.getElementById('btnPdf');
+    const btnReset = document.getElementById('btnReset');
+    const btnFirmarAceptar = document.getElementById('btnFirmarAceptar');
+    const btnBorrarFirma = document.getElementById('btnBorrarFirma');
+
+    const canvas = document.getElementById('signatureCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let textoAceptado = false;
+    let firmaAceptada = false;
+
+    // Variables de fecha desglosada
+    let dia = '';
+    let mesNombre = '';
+    let anio2 = '';
+
+    function calcularFechaActual() {
+      const hoy = new Date();
+      dia = String(hoy.getDate());
+      // Mes en texto en español, por ejemplo "enero"
+      mesNombre = hoy.toLocaleDateString('es-ES', { month: 'long' });  // [web:74]
+      const anio = hoy.getFullYear();
+      anio2 = String(anio).slice(-2);
+      // Fecha completa para el campo visible
+      fecha.value = `${dia}/${String(hoy.getMonth()+1).padStart(2,'0')}/${anio}`;
+    }
+
+    let plantillaTexto = `
+CONSENTIMIENTO INFORMADO
+FISIOTERAPIA GENERAL
+
+Paciente: D./Dña. {{nombre}} {{apellido1}} {{apellido2}} con DNI {{dni}}.
+
+Esta documentación ha sido elaborada conforme a la Ley General de Sanidad 14/1986, la Ley Andaluza de Salud 2/1998 y la Ley 41/2002, reguladora de los derechos y obligaciones en materia de información y documentación clínica.
+
+CONCEPTO GENERAL DE FISIOTERAPIA
+
+La Fisioterapia tiene como fin restaurar las funciones físicas perdidas o deterioradas. Consiste en el tratamiento de la persona para impedir, corregir, aliviar, limitar o disminuir la incapacidad física, la alteración del movimiento, de la funcionalidad y de la postura, así como el tratamiento del dolor asociado.
+
+Para ello se utilizan distintos agentes y medios físicos (cinesiterapia, masoterapia, terapia manual, mecanoterapia, electroterapia, hidroterapia), aplicados por un profesional de la Fisioterapia debidamente acreditado.
+
+RIESGOS
+
+Los mayores riesgos se refieren a la incorrecta indicación o mala ejecución del tratamiento. Durante el desarrollo de los tratamientos pueden aparecer, entre otros, dolor muscular, mareo o vértigo, fractura o lesión articular en determinados casos, accidentes galvánicos o quemaduras en determinadas aplicaciones de electroterapia.
+
+CONTRAINDICACIONES GENERALES
+
+Existen contraindicaciones absolutas y relativas que el fisioterapeuta valorará en cada caso, como tumores malignos, cardiopatías descompensadas, determinados procesos infecciosos, derrames articulares recientes, determinadas artritis, enfermedades dermatológicas, epilepsia no controlada o hipertensión arterial sin control médico.
+
+RESULTADOS DEL TRATAMIENTO
+
+Hay efectos beneficiosos asociados con estos métodos de tratamiento, como la disminución del dolor y del espasmo muscular y la mejora de la función y la movilidad articular. Sin embargo, la práctica sanitaria no es una ciencia exacta y no existe garantía absoluta sobre el resultado final.
+
+CONSENTIMIENTO INFORMADO DEL PACIENTE
+
+Paciente: D./Dña. {{nombre}} {{apellido1}} {{apellido2}} con DNI {{dni}}.
+
+He leído la información relativa al consentimiento, he tenido la oportunidad de hacer preguntas sobre mi valoración y tratamiento. Con mi firma consiento que se me aplique el tratamiento que se me ha explicado de forma suficiente y comprensible, siendo aplicado por un fisioterapeuta colegiado.
+
+Entiendo que tengo el derecho de rehusar parte o todo el tratamiento en cualquier momento. Declaro haber facilitado de manera leal y verdadera los datos sobre mi estado físico y de salud que puedan afectar a los tratamientos.
+
+En Sevilla, a {{dia}} de {{mes}} de 20{{anio2}}.
+
+{{aceptacion}}
+
+(Firma del paciente)
+
+------------------------------------------------------------
+
+PROTECCIÓN DE DATOS
+
+Paciente: D./Dña. {{nombre}} {{apellido1}} {{apellido2}} con DNI {{dni}}.
+
+En virtud del Reglamento General de Protección de Datos (UE) 2016/679, FISIOTERAPIA PIZARRO le informa de que sus datos personales se utilizarán para la gestión de su historia clínica, la atención y seguimiento del tratamiento, la gestión administrativa y, en su caso, el envío de comunicaciones relacionadas con la actividad del centro.
+
+Sus datos podrán ser comunicados a entidades aseguradoras que cubran el tratamiento, así como al médico que lo haya prescrito, y se conservarán para fines asistenciales, administrativos, estadísticos e históricos conforme a la normativa vigente.
+
+Podrá ejercitar sus derechos de acceso, rectificación, supresión, oposición y portabilidad mediante comunicación escrita dirigida a FISIOTERAPIA PIZARRO, en la dirección indicada en el encabezado del documento, o mediante correo electrónico a la dirección facilitada por el centro.
+
+En Sevilla, a {{dia}} de {{mes}} de 20{{anio2}}.
+
+{{aceptacion}}
+
+(Firma del paciente)
+
+`.trim();  // [file:59]
+
+    function resizeCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      clearCanvas();
+    }
+
+    function clearCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      firmaAceptada = false;
+      btnFirmarAceptar.textContent = 'Aceptar firma';
+    }
+
+    function sanitizeInput(value) {
+      return value.trim().replace(/\s+/g, ' ');
+    }
+
+    function isValidDNI(value) {
+      return /^[0-9]{8}[A-Za-z]$/.test(value.trim());
+    }
+
+    function hasSignature() {
+      const rect = canvas.getBoundingClientRect();
+      const imageData = ctx.getImageData(0, 0, rect.width, rect.height).data;
+      for (let i = 0; i < imageData.length; i += 4) {
+        if (imageData[i + 3] !== 0) return true;
+      }
+      return false;
+    }
+
+    function buildDocumentText() {
+      const n = sanitizeInput(nombre.value);
+      const a1 = sanitizeInput(apellido1.value);
+      const a2 = sanitizeInput(apellido2.value);
+      const d = sanitizeInput(dni.value.toUpperCase());
+
+      return plantillaTexto
+        .replaceAll('{{nombre}}', n)
+        .replaceAll('{{apellido1}}', a1)
+        .replaceAll('{{apellido2}}', a2)
+        .replaceAll('{{dni}}', d)
+        .replaceAll('{{dia}}', dia)
+        .replaceAll('{{mes}}', mesNombre)
+        .replaceAll('{{anio2}}', anio2)
+        .replaceAll(
+          '{{aceptacion}}',
+          textoAceptado
+            ? 'He leído y acepto los términos y condiciones de este documento.'
+            : 'No he leído ni acepto los términos y condiciones de este documento.'
+        );
+    }
+
+    function validateForm() {
+      const n = sanitizeInput(nombre.value);
+      const a1 = sanitizeInput(apellido1.value);
+      const d = sanitizeInput(dni.value.toUpperCase());
+
+      if (!n || !a1 || !d) {
+        return 'Nombre, primer apellido y DNI son obligatorios.';
+      }
+      if (!isValidDNI(d)) {
+        return 'El DNI no tiene un formato válido. Debe ser 8 dígitos y 1 letra.';
+      }
+      if (!textoAceptado) {
+        return 'Debes marcar “He leído y acepto los términos y condiciones de este documento”.';
+      }
+      if (!hasSignature() || !firmaAceptada) {
+        return 'La firma es obligatoria y debe aceptarse.';
+      }
+      return '';
+    }
+
+    function updatePreview() {
+      const texto = buildDocumentText();
+      preview.innerHTML = `
+        <h3>Documento generado</h3>
+        <p class="doc-line"><strong>Nombre:</strong> ${sanitizeInput(nombre.value) || '-'}</p>
+        <p class="doc-line"><strong>Primer apellido:</strong> ${sanitizeInput(apellido1.value) || '-'}</p>
+        <p class="doc-line"><strong>Segundo apellido:</strong> ${sanitizeInput(apellido2.value) || '-'}</p>
+        <p class="doc-line"><strong>DNI:</strong> ${sanitizeInput(dni.value.toUpperCase()) || '-'}</p>
+        <p class="doc-line"><strong>Fecha:</strong> En Sevilla, a ${dia} de ${mesNombre} de 20${anio2}</p>
+        <p class="doc-line"><strong>Aceptación:</strong> ${
+          textoAceptado
+            ? 'He leído y acepto los términos y condiciones de este documento'
+            : 'No he leído ni acepto los términos y condiciones de este documento'
+        }</p>
+        <hr>
+        <div>${texto.replace(/\n/g, '<br>')}</div>
+      `;
+      textoEditable.value = texto;
+    }
+
+    function setMessage(text, type = '') {
+      mensaje.textContent = text;
+      mensaje.className = 'status' + (type ? ' ' + type : '');
+    }
+
+    function toggleAceptacion() {
+      textoAceptado = !textoAceptado;
+      if (textoAceptado) {
+        estadoAceptacion.value =
+          'He leído y acepto los términos y condiciones de este documento';
+      } else {
+        estadoAceptacion.value =
+          'No he leído ni acepto los términos y condiciones de este documento';
+      }
+      btnAceptarTexto.textContent =
+        'He leído y acepto los términos y condiciones de este documento';
+      updatePreview();
+    }
+
+    function getFileName() {
+      const n = sanitizeInput(nombre.value) || 'nombre';
+      const a1 = sanitizeInput(apellido1.value) || 'apellido';
+      const d = sanitizeInput(dni.value.toUpperCase()) || 'dni';
+      return `${n}_${a1}_${d}.pdf`.replace(/[^\w\-_.áéíóúÁÉÍÓÚñÑ]/g, '_');
+    }
+
+    // Lógica de dibujo de la firma
+    let drawing = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.clientX ?? (e.touches && e.touches[0].clientX);
+      const clientY = e.clientY ?? (e.touches && e.touches[0].clientY);
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      drawing = true;
+      const p = getPos(e);
+      lastX = p.x;
+      lastY = p.y;
+    }
+
+    function draw(e) {
+      if (!drawing) return;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = '#20312b';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      lastX = p.x;
+      lastY = p.y;
+    }
+
+    function endDraw() { drawing = false; }
+
+    btnVisualizar.addEventListener('click', () => {
+      const error = validateForm();
+      if (error && !error.startsWith('La firma')) {
+        setMessage(error, 'bad');
+      } else {
+        setMessage('Vista previa actualizada.', 'ok');
+      }
+      updatePreview();
+    });
+
+    btnAceptarTexto.addEventListener('click', () => {
+      toggleAceptacion();
+      if (textoAceptado) {
+        setMessage('Has aceptado los términos y condiciones del documento.', 'ok');
+      } else {
+        setMessage('Has desmarcado la aceptación de los términos y condiciones.', 'bad');
+      }
+    });
+
+    btnFirmarAceptar.addEventListener('click', () => {
+      if (!hasSignature()) {
+        setMessage('Dibuja primero la firma antes de aceptarla.', 'bad');
+        return;
+      }
+      firmaAceptada = !firmaAceptada;
+      btnFirmarAceptar.textContent = firmaAceptada ? 'Firma aceptada' : 'Aceptar firma';
+      setMessage(firmaAceptada ? 'Firma aceptada.' : 'Firma desmarcada.', 'ok');
+    });
+
+    btnBorrarFirma.addEventListener('click', () => {
+      clearCanvas();
+      setMessage('Firma borrada.', 'ok');
+    });
+
+    btnPdf.addEventListener('click', () => {
+      const error = validateForm();
+      if (error) {
+        setMessage(error, 'bad');
+        return;
+      }
+
+      const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+      const texto = buildDocumentText();
+      const signatureData = canvas.toDataURL('image/png');
+      const bloques = texto.split('------------------------------------------------------------');
+
+      // Página 1: consentimiento
+      let y = 20;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('Consentimiento informado - Fisioterapia Pizarro', 14, y);
+      y += 8;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      const bloque1 = doc.splitTextToSize((bloques[0] || '').trim(), 180);
+      bloque1.forEach(line => {
+        if (y > 260) {
+          doc.addPage();
+          y = 20;
+        }
+        doc.text(line, 14, y);
+        y += 5;
+      });
+
+      if (y > 230) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.text('Firma del paciente:', 14, y + 5);
+      doc.addImage(signatureData, 'PNG', 14, y + 8, 60, 25);
+
+      // Página 2: protección de datos
+      doc.addPage();
+      y = 20;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('Protección de datos - Fisioterapia Pizarro', 14, y);
+      y += 8;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      const bloque2 = doc.splitTextToSize((bloques[1] || '').trim(), 180);
+      bloque2.forEach(line => {
+        if (y > 260) {
+          doc.addPage();
+          y = 20;
+        }
+        doc.text(line, 14, y);
+        y += 5;
+      });
+
+      if (y > 230) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.text('Firma del paciente:', 14, y + 5);
+      doc.addImage(signatureData, 'PNG', 14, y + 8, 60, 25);
+
+      doc.save(getFileName());
+      setMessage('PDF generado correctamente.', 'ok');
+    });
+
+    btnReset.addEventListener('click', () => {
+      formulario.reset();
+      nombre.value = '';
+      apellido1.value = '';
+      apellido2.value = '';
+      dni.value = '';
+      textoAceptado = false;
+      firmaAceptada = false;
+      estadoAceptacion.value =
+        'No he leído ni acepto los términos y condiciones de este documento';
+      btnAceptarTexto.textContent =
+        'He leído y acepto los términos y condiciones de este documento';
+      textoEditable.value = '';
+      preview.innerHTML =
+        'Pulsa “Visualizar” para generar el documento con los datos del formulario.';
+      setMessage('');
+      calcularFechaActual();
+      resizeCanvas();
+    });
+
+    nombre.addEventListener('input', updatePreview);
+    apellido1.addEventListener('input', updatePreview);
+    apellido2.addEventListener('input', updatePreview);
+    dni.addEventListener('input', () => {
+      dni.value = dni.value.toUpperCase().replace(/[^0-9A-Z]/g, '');
+      updatePreview();
+    });
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('mouseleave', endDraw);
+
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e.touches[0]); }, { passive:false });
+    canvas.addEventListener('touchmove', e => { e.preventDefault(); draw(e.touches[0]); }, { passive:false });
+    canvas.addEventListener('touchend', endDraw);
+
+    window.addEventListener('resize', () => {
+      const snapshot = canvas.toDataURL();
+      resizeCanvas();
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, canvas.getBoundingClientRect().width, canvas.getBoundingClientRect().height);
+      };
+      img.src = snapshot;
+    });
+
+    calcularFechaActual();
+    resizeCanvas();
+    updatePreview();
+  </script>
+</body>
+</html>

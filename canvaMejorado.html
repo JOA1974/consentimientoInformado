@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consentimiento informado - Fisioterapia Pizarro</title>
+
+  <!-- Librerías externas por CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/4.1.7/signature_pad.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f5f8f6;
+      --card:#ffffff;
+      --primary:#2f6f5e;
+      --primary-dark:#245546;
+      --secondary:#7aa99a;
+      --text:#20312b;
+      --muted:#6b7a76;
+      --border:#dce7e2;
+      --shadow:0 10px 30px rgba(36,85,70,.10);
+      --danger:#c0392b;
+      --ok:#2d7d46;
+      --overlay:rgba(15, 28, 24, .72);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg, #eef4f1 0%, var(--bg) 100%);
+      color:var(--text);
+    }
+    .topbar{
+      background:linear-gradient(90deg, var(--primary-dark), var(--primary));
+      color:#fff;
+      padding:22px 20px;
+      box-shadow:var(--shadow);
+    }
+    .topbar .wrap,
+    .container{
+      width:min(1200px, calc(100% - 32px));
+      margin:0 auto;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .logo{
+      width:46px;
+      height:46px;
+      border-radius:50%;
+      background:rgba(255,255,255,.16);
+      display:grid;
+      place-items:center;
+      font-weight:700;
+      border:1px solid rgba(255,255,255,.25);
+    }
+    .brand h1{
+      font-size:1.25rem;
+      margin:0;
+      line-height:1.2;
+    }
+    .brand p{
+      margin:2px 0 0;
+      opacity:.9;
+      font-size:.95rem;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap:18px;
+      padding:22px 0 30px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .card h2{
+      margin:0 0 14px;
+      font-size:1.05rem;
+      color:var(--primary-dark);
+    }
+    .form-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .field{ display:flex; flex-direction:column; gap:6px; }
+    .field.full{ grid-column:1 / -1; }
+    label{
+      font-size:.92rem;
+      font-weight:700;
+      color:#32443f;
+    }
+    input, textarea, button{ font:inherit; }
+    input[type="text"], textarea{
+      width:100%;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fbfcfb;
+      color:var(--text);
+      outline:none;
+      transition:.2s ease;
+    }
+    textarea{
+      min-height:140px;
+      resize:vertical;
+      line-height:1.45;
+    }
+    input:focus, textarea:focus{
+      border-color:var(--secondary);
+      box-shadow:0 0 0 3px rgba(122,169,154,.18);
+    }
+    .hint{
+      font-size:.82rem;
+      color:var(--muted);
+    }
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:14px;
+    }
+    button{
+      border:none;
+      border-radius:12px;
+      padding:11px 16px;
+      cursor:pointer;
+      font-weight:700;
+      transition:.2s ease;
+    }
+    .btn-primary{ background:var(--primary); color:#fff; }
+    .btn-primary:hover{ background:var(--primary-dark); }
+    .btn-secondary{ background:#e8f1ed; color:var(--primary-dark); }
+    .btn-secondary:hover{ background:#d9ece5; }
+    .btn-danger{ background:#f7e5e3; color:var(--danger); }
+    .btn-danger:hover{ background:#f3d5d1; }
+    .btn-ok{ background:#e3f3e8; color:var(--ok); }
+    .btn-ok:hover{ background:#d1ebda; }
+
+    .status{
+      margin-top:10px;
+      font-size:.92rem;
+      font-weight:700;
+      color:var(--muted);
+    }
+    .status.ok{ color:var(--ok); }
+    .status.bad{ color:var(--danger); }
+
+    .folder-status{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px dashed var(--border);
+      background:#fafcfb;
+      color:var(--muted);
+      font-size:.9rem;
+    }
+    .folder-status.ok{
+      color:var(--ok);
+      border-style:solid;
+      background:#f3fbf5;
+    }
+    .folder-status.bad{
+      color:var(--danger);
+      border-style:solid;
+      background:#fff7f6;
+    }
+
+    .signature-box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      overflow:hidden;
+      position:relative;
+      cursor:pointer;
+    }
+    .signature-box:hover{
+      border-color:var(--secondary);
+      box-shadow:0 0 0 3px rgba(122,169,154,.12);
+    }
+    canvas{
+      display:block;
+      width:100%;
+      height:220px;
+      background:
+        linear-gradient(#fff, #fff) padding-box,
+        repeating-linear-gradient(
+          to bottom,
+          rgba(122,169,154,.10),
+          rgba(122,169,154,.10) 1px,
+          transparent 1px,
+          transparent 22px
+        );
+    }
+    #signatureCanvas{
+      cursor:pointer;
+    }
+    .signature-placeholder{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:20px;
+      color:var(--muted);
+      font-weight:700;
+      background:rgba(255,255,255,.72);
+      pointer-events:none;
+      transition:.2s ease;
+    }
+    .signature-box.has-signature .signature-placeholder{
+      opacity:0;
+      visibility:hidden;
+    }
+
+    .preview{
+      min-height:420px;
+      padding:20px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      line-height:1.6;
+      white-space:pre-wrap;
+      font-size:.9rem;
+    }
+    .preview h3{
+      margin-top:0;
+      color:var(--primary-dark);
+    }
+    .doc-line{ margin:0 0 8px; }
+    .badge{
+      display:inline-block;
+      padding:4px 10px;
+      border-radius:999px;
+      background:#eef6f3;
+      color:var(--primary-dark);
+      font-size:.82rem;
+      font-weight:700;
+    }
+    .footer-note{
+      font-size:.85rem;
+      color:var(--muted);
+      margin-top:12px;
+    }
+    .preview-signature-wrapper{
+      margin-top:16px;
+      text-align:center;
+    }
+    .preview-signature-wrapper p{
+      margin:4px 0 6px;
+      font-size:.82rem;
+      color:var(--muted);
+    }
+    .preview-signature{
+      max-width:260px;
+      max-height:80px;
+      border-bottom:1px solid #ccc;
+      object-fit:contain;
+    }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      background:var(--overlay);
+      display:none;
+      align-items:stretch;
+      justify-content:stretch;
+      z-index:9999;
+    }
+    .modal.open{
+      display:flex;
+    }
+    .modal-panel{
+      width:100%;
+      height:100%;
+      background:linear-gradient(180deg, #eef4f1 0%, var(--bg) 100%);
+      display:flex;
+      flex-direction:column;
+      padding:18px;
+    }
+    .modal-header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:14px;
+      flex-wrap:wrap;
+    }
+    .modal-header h3{
+      margin:0;
+      color:var(--primary-dark);
+      font-size:1.2rem;
+    }
+    .modal-header p{
+      margin:6px 0 0;
+      color:var(--muted);
+      max-width:780px;
+      font-size:.95rem;
+    }
+    .modal-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .modal-body{
+      flex:1;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+    }
+    .signature-modal-box{
+      flex:1;
+      min-height:320px;
+      border:1px solid var(--border);
+      border-radius:18px;
+      background:#fff;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+    #signatureModalCanvas{
+      width:100%;
+      height:100%;
+      min-height:320px;
+      cursor:crosshair;
+      touch-action:none;
+      background:
+        linear-gradient(#fff, #fff) padding-box,
+        repeating-linear-gradient(
+          to bottom,
+          rgba(122,169,154,.10),
+          rgba(122,169,154,.10) 1px,
+          transparent 1px,
+          transparent 28px
+        );
+    }
+    .modal-footer-note{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns:1fr; }
+    }
+    @media (max-width: 640px){
+      .form-grid{ grid-template-columns:1fr; }
+      .topbar{ padding:18px 16px; }
+      .container{ width:min(100% - 20px, 1200px); }
+      .modal-panel{ padding:12px; }
+      .modal-header{
+        flex-direction:column;
+        align-items:stretch;
+      }
+      .modal-actions{
+        width:100%;
+      }
+      .modal-actions button{
+        flex:1 1 100%;
+      }
+      .signature-modal-box{
+        min-height:260px;
+      }
+      #signatureModalCanvas{
+        min-height:260px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap brand">
+      <div class="logo">FP</div>
+      <div>
+        <h1>Consentimiento informado</h1>
+        <p>Fisioterapia Pizarro · Aplicación local en HTML</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card">
+        <h2>Datos del paciente</h2>
+
+        <form id="formulario" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="nombre">Nombre *</label>
+              <input type="text" id="nombre" autocomplete="given-name" required />
+            </div>
+
+            <div class="field">
+              <label for="apellido1">Primer apellido *</label>
+              <input type="text" id="apellido1" autocomplete="family-name" required />
+            </div>
+
+            <div class="field">
+              <label for="apellido2">Segundo apellido</label>
+              <input type="text" id="apellido2" autocomplete="family-name" />
+            </div>
+
+            <div class="field">
+              <label for="dni">DNI *</label>
+              <input type="text" id="dni" placeholder="12345678Z" maxlength="9" required />
+              <div class="hint">Formato: 8 dígitos y 1 letra (sin guiones).</div>
+            </div>
+
+            <div class="field">
+              <label for="fecha">Fecha de hoy</label>
+              <input type="text" id="fecha" readonly />
+            </div>
+
+            <div class="field">
+              <label for="estadoAceptacion">Estado de aceptación</label>
+              <input type="text" id="estadoAceptacion"
+                     value="No he leído ni acepto los términos y condiciones de este documento"
+                     readonly />
+            </div>
+
+            <div class="field full">
+              <label for="textoEditable">Texto completo del documento</label>
+              <textarea id="textoEditable" readonly
+                placeholder="Aquí se mostrará el texto final cuando pulses Visualizar..."></textarea>
+              <div class="hint">
+                El texto se genera a partir de la plantilla del consentimiento informado y protección de datos.
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" id="btnVisualizar">Visualizar</button>
+            <button type="button" class="btn-ok" id="btnAceptarTexto">
+              He leído y acepto los términos y condiciones de este documento
+            </button>
+            <button type="button" class="btn-secondary" id="btnPdf">Generar PDF</button>
+            <button type="button" class="btn-danger" id="btnReset">Reset</button>
+
+            <button type="button" class="btn-secondary" id="btnToggleLectura">
+              Leer documento
+            </button>
+
+            <button type="button" class="btn-secondary" id="btnSeleccionarCarpeta">
+              Seleccionar carpeta expedientes
+            </button>
+          </div>
+
+          <div id="folderStatus" class="folder-status">
+            Carpeta de guardado: no seleccionada. Si eliges “Documentos”, se creará o usará la subcarpeta “expedientes”.
+          </div>
+
+          <div id="mensaje" class="status"></div>
+        </form>
+
+        <div style="margin-top:18px;">
+          <h2>Firma del paciente</h2>
+
+          <div class="signature-box" id="signatureBox" tabindex="0" role="button" aria-label="Abrir modal para firmar">
+            <canvas id="signatureCanvas"></canvas>
+            <div class="signature-placeholder" id="signaturePlaceholder">
+              Pulsa aquí para abrir la firma a pantalla completa
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" id="btnFirmarAceptar">Aceptar firma</button>
+            <button type="button" class="btn-danger" id="btnBorrarFirma">Borrar firma</button>
+          </div>
+
+          <div class="footer-note">
+            Es obligatorio registrar y aceptar la firma para poder generar el PDF.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Vista previa del documento</h2>
+        <div class="badge">Documento en pantalla</div>
+        <div id="preview" class="preview" style="margin-top:12px;">
+          Pulsa “Visualizar” para generar el documento con los datos del formulario.
+        </div>
+
+        <div id="previewSignatureWrapper" class="preview-signature-wrapper" style="display:none;">
+          <p>Firma del paciente (vista previa):</p>
+          <img id="previewSignatureImage" class="preview-signature" alt="Firma del paciente en vista previa" />
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal de firma -->
+  <div class="modal" id="signatureModal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="signatureModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="signatureModalTitle">Firma del paciente</h3>
+          <p>Firma dentro del área. Cuando pulses “Aceptar firma y cerrar”, la firma se copiará al recuadro principal y se usará en el documento PDF.</p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="btnCerrarModalFirma">Cancelar</button>
+          <button type="button" class="btn-secondary" id="btnLimpiarModalFirma">Borrar trazo</button>
+          <button type="button" class="btn-primary" id="btnAceptarModalFirma">Aceptar firma y cerrar</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="signature-modal-box">
+          <canvas id="signatureModalCanvas"></canvas>
+        </div>
+        <div class="modal-footer-note">
+          Consejo: en móvil puedes firmar con el dedo; en escritorio, con ratón o dispositivo táctil.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { jsPDF } = window.jspdf;
+
+    const formulario = document.getElementById('formulario');
+    const nombre = document.getElementById('nombre');
+    const apellido1 = document.getElementById('apellido1');
+    const apellido2 = document.getElementById('apellido2');
+    const dni = document.getElementById('dni');
+    const fecha = document.getElementById('fecha');
+    const estadoAceptacion = document.getElementById('estadoAceptacion');
+    const textoEditable = document.getElementById('textoEditable');
+    const preview = document.getElementById('preview');
+    const mensaje = document.getElementById('mensaje');
+    const folderStatus = document.getElementById('folderStatus');
+
+    const btnVisualizar = document.getElementById('btnVisualizar');
+    const btnAceptarTexto = document.getElementById('btnAceptarTexto');
+    const btnPdf = document.getElementById('btnPdf');
+    const btnReset = document.getElementById('btnReset');
+    const btnFirmarAceptar = document.getElementById('btnFirmarAceptar');
+    const btnBorrarFirma = document.getElementById('btnBorrarFirma');
+    const btnToggleLectura = document.getElementById('btnToggleLectura');
+    const btnSeleccionarCarpeta = document.getElementById('btnSeleccionarCarpeta');
+
+    const signatureBox = document.getElementById('signatureBox');
+    const signaturePlaceholder = document.getElementById('signaturePlaceholder');
+
+    const canvas = document.getElementById('signatureCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const signatureModal = document.getElementById('signatureModal');
+    const signatureModalCanvas = document.getElementById('signatureModalCanvas');
+    const btnCerrarModalFirma = document.getElementById('btnCerrarModalFirma');
+    const btnLimpiarModalFirma = document.getElementById('btnLimpiarModalFirma');
+    const btnAceptarModalFirma = document.getElementById('btnAceptarModalFirma');
+
+    const previewSignatureWrapper = document.getElementById('previewSignatureWrapper');
+    const previewSignatureImage = document.getElementById('previewSignatureImage');
+
+    let textoAceptado = false;
+    let firmaAceptada = false;
+    let leyendo = false;
+    let utteranceActual = null;
+
+    let dia = '';
+    let mesNombre = '';
+    let anio2 = '';
+
+    let carpetaBaseHandle = null;
+    let carpetaExpedientesHandle = null;
+
+    let modalSignaturePad = null;
+    let firmaDataUrl = '';
+
+    function calcularFechaActual() {
+      const hoy = new Date();
+      dia = String(hoy.getDate());
+      mesNombre = hoy.toLocaleDateString('es-ES', { month: 'long' });
+      const anio = hoy.getFullYear();
+      anio2 = String(anio).slice(-2);
+      fecha.value = `${dia}/${String(hoy.getMonth()+1).padStart(2,'0')}/${anio}`;
+    }
+
+    let plantillaTexto = `
+CONSENTIMIENTO INFORMADO
+FISIOTERAPIA GENERAL
+
+Paciente: D./Dña. {{nombre}} {{apellido1}} {{apellido2}} con DNI {{dni}}.
+
+Esta documentación ha sido elaborada conforme a la Ley General de Sanidad 14/1986, la Ley Andaluza de Salud 2/1998 y la Ley 41/2002, reguladora de los derechos y obligaciones en materia de información y documentación clínica.
+
+CONCEPTO GENERAL DE FISIOTERAPIA
+
+La Fisioterapia tiene como fin restaurar las funciones físicas perdidas o deterioradas. Consiste en el tratamiento de la persona para impedir, corregir, aliviar, limitar o disminuir la incapacidad física, la alteración del movimiento, de la funcionalidad y de la postura, así como el tratamiento del dolor asociado.
+
+Para ello se utilizan distintos agentes y medios físicos (cinesiterapia, masoterapia, terapia manual, mecanoterapia, electroterapia, hidroterapia), aplicados por un profesional de la Fisioterapia debidamente acreditado.
+
+RIESGOS
+
+Los mayores riesgos se refieren a la incorrecta indicación o mala ejecución del tratamiento. Durante el desarrollo de los tratamientos pueden aparecer, entre otros, dolor muscular, mareo o vértigo, fractura o lesión articular en determinados casos, accidentes galvánicos o quemaduras en determinadas aplicaciones de electroterapia.
+
+CONTRAINDICACIONES GENERALES
+
+Existen contraindicaciones absolutas y relativas que el fisioterapeuta valorará en cada caso, como tumores malignos, cardiopatías descompensadas, determinados procesos infecciosos, derrames articulares recientes, determinadas artritis, enfermedades dermatológicas, epilepsia no controlada o hipertensión arterial sin control médico.
+
+RESULTADOS DEL TRATAMIENTO
+
+Hay efectos beneficiosos asociados con estos métodos de tratamiento, como la disminución del dolor y del espasmo muscular y la mejora de la función y la movilidad articular. Sin embargo, la práctica sanitaria no es una ciencia exacta y no existe garantía absoluta sobre el resultado final.
+
+CONSENTIMIENTO INFORMADO DEL PACIENTE
+
+Paciente: D./Dña. {{nombre}} {{apellido1}} {{apellido2}} con DNI {{dni}}.
+
+He leído la información relativa al consentimiento, he tenido la oportunidad de hacer preguntas sobre mi valoración y tratamiento. Con mi firma consiento que se me aplique el tratamiento que se me ha explicado de forma suficiente y comprensible, siendo aplicado por un fisioterapeuta colegiado.
+
+Entiendo que tengo el derecho de rehusar parte o todo el tratamiento en cualquier momento. Declaro haber facilitado de manera leal y verdadera los datos sobre mi estado físico y de salud que puedan afectar a los tratamientos.
+
+En Sevilla, a {{dia}} de {{mes}} de 20{{anio2}}.
+
+{{aceptacion}}
+
+------------------------------------------------------------
+
+PROTECCIÓN DE DATOS
+
+Paciente: D./Dña. {{nombre}} {{apellido1}} {{apellido2}} con DNI {{dni}}.
+
+En virtud del Reglamento General de Protección de Datos (UE) 2016/679, FISIOTERAPIA PIZARRO le informa de que sus datos personales se utilizarán para la gestión de su historia clínica, la atención y seguimiento del tratamiento, la gestión administrativa y, en su caso, el envío de comunicaciones relacionadas con la actividad del centro.
+
+Sus datos podrán ser comunicados a entidades aseguradoras que cubran el tratamiento, así como al médico que lo haya prescrito, y se conservarán para fines asistenciales, administrativos, estadísticos e históricos conforme a la normativa vigente.
+
+Podrá ejercitar sus derechos de acceso, rectificación, supresión, oposición y portabilidad mediante comunicación escrita dirigida a FISIOTERAPIA PIZARRO, en la dirección indicada en el encabezado del documento, o mediante correo electrónico a la dirección facilitada por el centro.
+
+En Sevilla, a {{dia}} de {{mes}} de 20{{anio2}}.
+
+{{aceptacion}}
+`.trim();
+
+    function resizeCanvasPreview() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      if (firmaDataUrl) {
+        drawImageOnCanvas(canvas, firmaDataUrl);
+      }
+    }
+
+    function resizeModalSignaturePad() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = signatureModalCanvas.getBoundingClientRect();
+      signatureModalCanvas.width = rect.width * ratio;
+      signatureModalCanvas.height = rect.height * ratio;
+      signatureModalCanvas.getContext('2d').scale(ratio, ratio);
+
+      if (modalSignaturePad) {
+        const previousData = !modalSignaturePad.isEmpty() ? modalSignaturePad.toData() : null;
+        modalSignaturePad.clear();
+        if (previousData) {
+          modalSignaturePad.fromData(previousData);
+        }
+      }
+    }
+
+    function initModalSignaturePad() {
+      modalSignaturePad = new SignaturePad(signatureModalCanvas, {
+        penColor: '#20312b',
+        minWidth: 1.2,
+        maxWidth: 2.8
+      });
+    }
+
+    function clearCanvas() {
+      firmaAceptada = false;
+      firmaDataUrl = '';
+      btnFirmarAceptar.textContent = 'Aceptar firma';
+      previewSignatureWrapper.style.display = 'none';
+      previewSignatureImage.removeAttribute('src');
+      signatureBox.classList.remove('has-signature');
+      resizeCanvasPreview();
+
+      if (modalSignaturePad) {
+        modalSignaturePad.clear();
+      }
+    }
+
+    function sanitizeInput(value) {
+      return value.trim().replace(/\s+/g, ' ');
+    }
+
+    function isValidDNI(value) {
+      return /^[0-9]{8}[A-Za-z]$/.test(value.trim());
+    }
+
+    function hasSignature() {
+      return !!firmaDataUrl;
+    }
+
+    function buildDocumentText() {
+      const n = sanitizeInput(nombre.value);
+      const a1 = sanitizeInput(apellido1.value);
+      const a2 = sanitizeInput(apellido2.value);
+      const d = sanitizeInput(dni.value.toUpperCase());
+
+      return plantillaTexto
+        .replaceAll('{{nombre}}', n)
+        .replaceAll('{{apellido1}}', a1)
+        .replaceAll('{{apellido2}}', a2)
+        .replaceAll('{{dni}}', d)
+        .replaceAll('{{dia}}', dia)
+        .replaceAll('{{mes}}', mesNombre)
+        .replaceAll('{{anio2}}', anio2)
+        .replaceAll(
+          '{{aceptacion}}',
+          textoAceptado
+            ? 'He leído y acepto los términos y condiciones de este documento.'
+            : 'No he leído ni acepto los términos y condiciones de este documento.'
+        );
+    }
+
+    function validateForm() {
+      const n = sanitizeInput(nombre.value);
+      const a1 = sanitizeInput(apellido1.value);
+      const d = sanitizeInput(dni.value.toUpperCase());
+
+      if (!n || !a1 || !d) return 'Nombre, primer apellido y DNI son obligatorios.';
+      if (!isValidDNI(d)) return 'El DNI no tiene un formato válido. Debe ser 8 dígitos y 1 letra.';
+      if (!textoAceptado) return 'Debes marcar “He leído y acepto los términos y condiciones de este documento”.';
+      if (!hasSignature() || !firmaAceptada) return 'La firma es obligatoria y debe aceptarse.';
+      return '';
+    }
+
+    function updatePreview() {
+      const texto = buildDocumentText();
+      preview.innerHTML = `
+        <h3>Documento generado</h3>
+        <p class="doc-line"><strong>Nombre:</strong> ${sanitizeInput(nombre.value) || '-'}</p>
+        <p class="doc-line"><strong>Primer apellido:</strong> ${sanitizeInput(apellido1.value) || '-'}</p>
+        <p class="doc-line"><strong>Segundo apellido:</strong> ${sanitizeInput(apellido2.value) || '-'}</p>
+        <p class="doc-line"><strong>DNI:</strong> ${sanitizeInput(dni.value.toUpperCase()) || '-'}</p>
+        <p class="doc-line"><strong>Fecha:</strong> En Sevilla, a ${dia} de ${mesNombre} de 20${anio2}</p>
+        <p class="doc-line"><strong>Aceptación:</strong> ${
+          textoAceptado
+            ? 'He leído y acepto los términos y condiciones de este documento'
+            : 'No he leído ni acepto los términos y condiciones de este documento'
+        }</p>
+        <hr>
+        <div>${texto.replace(/\n/g, '<br>')}</div>
+      `;
+      textoEditable.value = texto;
+    }
+
+    function setMessage(text, type = '') {
+      mensaje.textContent = text;
+      mensaje.className = 'status' + (type ? ' ' + type : '');
+    }
+
+    function setFolderStatus(text, type = '') {
+      folderStatus.textContent = text;
+      folderStatus.className = 'folder-status' + (type ? ' ' + type : '');
+    }
+
+    function toggleAceptacion() {
+      textoAceptado = !textoAceptado;
+      estadoAceptacion.value = textoAceptado
+        ? 'He leído y acepto los términos y condiciones de este documento'
+        : 'No he leído ni acepto los términos y condiciones de este documento';
+      btnAceptarTexto.textContent = 'He leído y acepto los términos y condiciones de este documento';
+      updatePreview();
+    }
+
+    function getFileName() {
+      const n = sanitizeInput(nombre.value) || 'nombre';
+      const a1 = sanitizeInput(apellido1.value) || 'apellido';
+      const d = sanitizeInput(dni.value.toUpperCase()) || 'dni';
+      return `${n}_${a1}_${d}.pdf`.replace(/[^\w\-_.áéíóúÁÉÍÓÚñÑ]/g, '_');
+    }
+
+    function soportaCarpetasNavegador() {
+      return typeof window.showDirectoryPicker === 'function';
+    }
+
+    async function seleccionarCarpetaExpedientes() {
+      if (!soportaCarpetasNavegador()) {
+        setFolderStatus('Este navegador no permite seleccionar carpetas con la API necesaria. Se usará la descarga normal.', 'bad');
+        setMessage('Tu navegador no soporta la selección de carpeta.', 'bad');
+        return;
+      }
+
+      try {
+        carpetaBaseHandle = await window.showDirectoryPicker({
+          mode: 'readwrite',
+          startIn: 'documents'
+        });
+
+        carpetaExpedientesHandle = await carpetaBaseHandle.getDirectoryHandle('expedientes', {
+          create: true
+        });
+
+        btnSeleccionarCarpeta.textContent = 'Carpeta seleccionada';
+        setFolderStatus('Carpeta activa: se guardará dentro de la subcarpeta "expedientes" de la carpeta que has seleccionado.', 'ok');
+        setMessage('Carpeta de expedientes seleccionada correctamente.', 'ok');
+      } catch (error) {
+        if (error && error.name === 'AbortError') {
+          setMessage('Selección de carpeta cancelada.', 'bad');
+          return;
+        }
+        console.error(error);
+        setFolderStatus('No se pudo preparar la carpeta expedientes.', 'bad');
+        setMessage('Error al seleccionar la carpeta.', 'bad');
+      }
+    }
+
+    async function guardarPdfEnCarpeta(blob, nombreArchivo) {
+      const fileHandle = await carpetaExpedientesHandle.getFileHandle(nombreArchivo, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+    }
+
+    function visualizarPdf(blob) {
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank');
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    }
+
+    function construirPdf() {
+      const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+      const texto = buildDocumentText();
+      const signatureData = firmaDataUrl;
+      const bloques = texto.split('------------------------------------------------------------');
+
+      const margenX = 14;
+      const anchoTexto = 180;
+      let y = 20;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('Consentimiento informado - Fisioterapia Pizarro', margenX, y);
+      y += 8;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      const bloque1 = doc.splitTextToSize((bloques[0] || '').trim(), anchoTexto);
+
+      bloque1.forEach(line => {
+        if (y > 260) {
+          doc.addPage();
+          y = 20;
+        }
+        doc.text(line, margenX, y);
+        y += 5;
+      });
+
+      const firmaWidth = 60;
+      const firmaHeight = 25;
+
+      if (y > 230) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.text('Firma del paciente:', margenX, y + 5);
+      doc.addImage(signatureData, 'PNG', margenX, y + 8, firmaWidth, firmaHeight);
+
+      doc.addPage();
+      y = 20;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('Protección de datos - Fisioterapia Pizarro', margenX, y);
+      y += 8;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      const bloque2 = doc.splitTextToSize((bloques[1] || '').trim(), anchoTexto);
+
+      bloque2.forEach(line => {
+        if (y > 260) {
+          doc.addPage();
+          y = 20;
+        }
+        doc.text(line, margenX, y);
+        y += 5;
+      });
+
+      if (y > 230) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.text('Firma del paciente:', margenX, y + 5);
+      doc.addImage(signatureData, 'PNG', margenX, y + 8, firmaWidth, firmaHeight);
+
+      return doc;
+    }
+
+    function drawImageOnCanvas(targetCanvas, dataUrl) {
+      const targetCtx = targetCanvas.getContext('2d');
+      const rect = targetCanvas.getBoundingClientRect();
+      targetCtx.clearRect(0, 0, rect.width, rect.height);
+
+      if (!dataUrl) return;
+
+      const img = new Image();
+      img.onload = () => {
+        const maxWidth = rect.width - 16;
+        const maxHeight = rect.height - 16;
+        const ratio = Math.min(maxWidth / img.width, maxHeight / img.height);
+        const drawWidth = img.width * ratio;
+        const drawHeight = img.height * ratio;
+        const x = (rect.width - drawWidth) / 2;
+        const y = (rect.height - drawHeight) / 2;
+        targetCtx.drawImage(img, x, y, drawWidth, drawHeight);
+      };
+      img.src = dataUrl;
+    }
+
+    function syncSignaturePreview() {
+      if (!firmaDataUrl) {
+        previewSignatureWrapper.style.display = 'none';
+        previewSignatureImage.removeAttribute('src');
+        signatureBox.classList.remove('has-signature');
+        return;
+      }
+
+      drawImageOnCanvas(canvas, firmaDataUrl);
+      previewSignatureImage.src = firmaDataUrl;
+      previewSignatureWrapper.style.display = 'block';
+      signatureBox.classList.add('has-signature');
+    }
+
+    function openSignatureModal() {
+      signatureModal.classList.add('open');
+      signatureModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resizeModalSignaturePad();
+          if (firmaDataUrl) {
+            modalSignaturePad.fromDataURL(firmaDataUrl);
+          } else {
+            modalSignaturePad.clear();
+          }
+        });
+      });
+    }
+
+    function closeSignatureModal() {
+      signatureModal.classList.remove('open');
+      signatureModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    function aceptarFirmaDesdeModal() {
+      if (!modalSignaturePad || modalSignaturePad.isEmpty()) {
+        setMessage('Debes firmar antes de aceptar.', 'bad');
+        return;
+      }
+
+      firmaDataUrl = modalSignaturePad.toDataURL('image/png');
+      firmaAceptada = false;
+      btnFirmarAceptar.textContent = 'Aceptar firma';
+      syncSignaturePreview();
+      closeSignatureModal();
+      setMessage('Firma registrada. Pulsa “Aceptar firma” para validarla.', 'ok');
+    }
+
+    btnPdf.addEventListener('click', async () => {
+      const error = validateForm();
+      if (error) {
+        setMessage(error, 'bad');
+        return;
+      }
+
+      try {
+        const doc = construirPdf();
+        const fileName = getFileName();
+        const blob = doc.output('blob');
+
+        if (carpetaExpedientesHandle) {
+          await guardarPdfEnCarpeta(blob, fileName);
+          visualizarPdf(blob);
+          setMessage('PDF guardado y visualizado correctamente.', 'ok');
+        } else {
+          visualizarPdf(blob);
+          doc.save(fileName);
+          setMessage('PDF visualizado y descargado correctamente. Selecciona una carpeta si quieres guardarlo en expedientes.', 'ok');
+        }
+      } catch (error) {
+        console.error(error);
+        setMessage('Se produjo un error al generar, visualizar o guardar el PDF.', 'bad');
+      }
+    });
+
+    btnAceptarTexto.addEventListener('click', () => {
+      toggleAceptacion();
+      setMessage(
+        textoAceptado
+          ? 'Has aceptado los términos y condiciones del documento.'
+          : 'Has desmarcado la aceptación de los términos y condiciones.',
+        textoAceptado ? 'ok' : 'bad'
+      );
+    });
+
+    btnVisualizar.addEventListener('click', () => {
+      const error = validateForm();
+      if (error && !error.startsWith('La firma')) {
+        setMessage(error, 'bad');
+      } else {
+        setMessage('Vista previa actualizada.', 'ok');
+      }
+      updatePreview();
+    });
+
+    btnFirmarAceptar.addEventListener('click', () => {
+      if (!hasSignature()) {
+        setMessage('Debes registrar la firma primero pulsando sobre el recuadro de firma.', 'bad');
+        return;
+      }
+
+      firmaAceptada = !firmaAceptada;
+      btnFirmarAceptar.textContent = firmaAceptada ? 'Firma aceptada' : 'Aceptar firma';
+      setMessage(firmaAceptada ? 'Firma aceptada.' : 'Firma desmarcada.', 'ok');
+    });
+
+    btnBorrarFirma.addEventListener('click', () => {
+      clearCanvas();
+      setMessage('Firma borrada.', 'ok');
+    });
+
+    btnSeleccionarCarpeta.addEventListener('click', seleccionarCarpetaExpedientes);
+
+    btnReset.addEventListener('click', () => {
+      formulario.reset();
+      nombre.value = '';
+      apellido1.value = '';
+      apellido2.value = '';
+      dni.value = '';
+      textoAceptado = false;
+      firmaAceptada = false;
+      estadoAceptacion.value = 'No he leído ni acepto los términos y condiciones de este documento';
+      btnAceptarTexto.textContent = 'He leído y acepto los términos y condiciones de este documento';
+      textoEditable.value = '';
+      preview.innerHTML = 'Pulsa “Visualizar” para generar el documento con los datos del formulario.';
+      previewSignatureWrapper.style.display = 'none';
+      previewSignatureImage.removeAttribute('src');
+      setMessage('');
+      calcularFechaActual();
+      clearCanvas();
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      leyendo = false;
+      btnToggleLectura.textContent = 'Leer documento';
+    });
+
+    nombre.addEventListener('input', updatePreview);
+    apellido1.addEventListener('input', updatePreview);
+    apellido2.addEventListener('input', updatePreview);
+    dni.addEventListener('input', () => {
+      dni.value = dni.value.toUpperCase().replace(/[^0-9A-Z]/g, '');
+      updatePreview();
+    });
+
+    signatureBox.addEventListener('click', openSignatureModal);
+    signatureBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openSignatureModal();
+      }
+    });
+
+    btnCerrarModalFirma.addEventListener('click', () => {
+      closeSignatureModal();
+      setMessage('Edición de firma cancelada.', 'bad');
+    });
+
+    btnLimpiarModalFirma.addEventListener('click', () => {
+      modalSignaturePad.clear();
+      setMessage('Trazo de firma borrado en el modal.', 'ok');
+    });
+
+    btnAceptarModalFirma.addEventListener('click', aceptarFirmaDesdeModal);
+
+    signatureModal.addEventListener('click', (e) => {
+      if (e.target === signatureModal) {
+        closeSignatureModal();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && signatureModal.classList.contains('open')) {
+        closeSignatureModal();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvasPreview();
+
+      if (signatureModal.classList.contains('open')) {
+        resizeModalSignaturePad();
+        if (firmaDataUrl && modalSignaturePad.isEmpty()) {
+          modalSignaturePad.fromDataURL(firmaDataUrl);
+        }
+      }
+    });
+
+    function toggleLectura() {
+      if (!('speechSynthesis' in window)) {
+        alert('Este navegador no soporta lectura en voz alta (Speech Synthesis API).');
+        return;
+      }
+
+      const synth = window.speechSynthesis;
+
+      if (leyendo) {
+        synth.cancel();
+        leyendo = false;
+        btnToggleLectura.textContent = 'Leer documento';
+        setMessage('Lectura detenida.', 'ok');
+        return;
+      }
+
+      const error = validateForm();
+      if (error && !error.startsWith('La firma')) {
+        setMessage('Para lectura se recomienda tener el formulario correcto, pero se leerá el texto generado actual.', 'bad');
+      }
+
+      updatePreview();
+      const texto = buildDocumentText();
+      if (!texto.trim()) {
+        setMessage('No hay texto para leer.', 'bad');
+        return;
+      }
+
+      synth.cancel();
+      utteranceActual = new SpeechSynthesisUtterance(texto);
+      utteranceActual.lang = 'es-ES';
+      utteranceActual.rate = 1;
+      utteranceActual.pitch = 1;
+
+      utteranceActual.onend = () => {
+        leyendo = false;
+        btnToggleLectura.textContent = 'Leer documento';
+      };
+
+      leyendo = true;
+      btnToggleLectura.textContent = 'Parar lectura';
+      synth.speak(utteranceActual);
+      setMessage('Iniciando lectura del documento.', 'ok');
+    }
+
+    btnToggleLectura.addEventListener('click', toggleLectura);
+
+    calcularFechaActual();
+    initModalSignaturePad();
+    resizeCanvasPreview();
+    updatePreview();
+
+    if (!soportaCarpetasNavegador()) {
+      setFolderStatus('Este navegador no soporta la selección de carpeta. La aplicación descargará el PDF de forma tradicional.', 'bad');
+    }
+  </script>
+</body>
+</html>
